@@ -137,40 +137,8 @@ void AppearanceSection::RegisterSearchItems() {
     registry->AddItem(MakeItem(SettingId::kShowWindowDecorations,
                                IDS_SHOW_WINDOW_DECORATIONS));
   }
-  pref_change_registrar_.Init(profile_->GetPrefs());
-  pref_change_registrar_.Add(
-      prefs::kCurrentThemeID,
-      base::BindRepeating(&AppearanceSection::UpdateColorSchemeModeItem,
-                          base::Unretained(this)));
-  pref_change_registrar_.Add(
-      prefs::kSystemTheme,
-      base::BindRepeating(&AppearanceSection::UpdateColorSchemeModeItem,
-                          base::Unretained(this)));
-  UpdateColorSchemeModeItem();
-#else
+#endif
   registry->AddItem(MakeColorSchemeModeItem());
-#endif
 }
-
-#if BUILDFLAG(IS_LINUX)
-void AppearanceSection::UpdateColorSchemeModeItem() {
-  const PrefService* prefs = profile_->GetPrefs();
-  const auto system_theme =
-      static_cast<ui::SystemTheme>(prefs->GetInteger(prefs::kSystemTheme));
-  // Mirrors showColorSchemeMode_() in appearance_page.ts.
-  const bool shown = !prefs->GetString(prefs::kCurrentThemeID).empty() ||
-                     (system_theme != ui::SystemTheme::kGtk &&
-                      system_theme != ui::SystemTheme::kQt);
-  if (shown == color_scheme_mode_shown_) {
-    return;
-  }
-  color_scheme_mode_shown_ = shown;
-  if (!shown) {
-    registry()->RemoveItem(SettingId::kColorSchemeMode);
-    return;
-  }
-  registry()->AddItem(MakeColorSchemeModeItem());
-}
-#endif
 
 }  // namespace settings_search

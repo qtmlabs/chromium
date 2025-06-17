@@ -29,14 +29,6 @@ class ThemeServiceAuraLinux : public ThemeService {
   // Overridden from ThemeService:
   void Init() override;
   void Shutdown() override;
-  ui::SystemTheme GetDefaultSystemTheme() const override;
-  void UseTheme(ui::SystemTheme system_theme) override;
-  void UseSystemTheme() override;
-  bool IsSystemThemeDistinctFromDefaultTheme() const override;
-  bool UsingSystemTheme() const override;
-  void FixInconsistentPreferencesIfNeeded() override;
-  BrowserColorScheme GetBrowserColorScheme() const override;
-  bool BrowserUsesDarkColors() const override;
 
   static ui::SystemTheme GetSystemThemeForProfile(const Profile* profile);
 

@@ -28,14 +28,6 @@ class AppearanceSection : public SettingsSection {
 
  private:
   void RegisterSearchItems();
-#if BUILDFLAG(IS_LINUX)
-  // The color scheme control is hidden while a GTK or Qt system theme is in
-  // use without a custom theme, so its item follows the theme prefs.
-  void UpdateColorSchemeModeItem();
-
-  PrefChangeRegistrar pref_change_registrar_;
-  bool color_scheme_mode_shown_ = false;
-#endif
 
   const raw_ptr<Profile> profile_;
 };
