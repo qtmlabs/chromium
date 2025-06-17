@@ -159,6 +159,11 @@ class COMPONENT_EXPORT(OZONE) OzonePlatform {
     // EGL/Vulkan surface and handle asynchronous window removal on the GPU
     // side.
     bool wait_for_root_compositor_frame_sink_destruction = true;
+
+#if BUILDFLAG(IS_LINUX)
+    // Indicates that the platform supports GPU process sandboxing.
+    bool supports_gpu_sandboxing = false;
+#endif
   };
 
   // Groups platform properties that can only be known at run time.
