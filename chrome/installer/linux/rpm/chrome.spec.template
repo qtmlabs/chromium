@@ -59,15 +59,18 @@ if [ -z "@@INSTALLDIR" -o ! -d "@@staging_dir/@@INSTALLDIR" ] ; then
 fi
 
 install -m 755 -d \
-  "$RPM_BUILD_ROOT/etc" \
   "$RPM_BUILD_ROOT/opt" \
   "$RPM_BUILD_ROOT/usr"
 # This is hard coded for now
 # Ownership is set declaratively to root:root by %defattr in %files, so only
 # preserve permissions, symlinks, and timestamps here.
-cp -a --no-preserve=ownership "@@staging_dir/etc/" "$RPM_BUILD_ROOT/"
 cp -a --no-preserve=ownership "@@staging_dir/opt/" "$RPM_BUILD_ROOT/"
 cp -a --no-preserve=ownership "@@staging_dir/usr/" "$RPM_BUILD_ROOT/"
+
+%if "@@branding" == "google_chrome"
+install -m 755 -d "$RPM_BUILD_ROOT/etc"
+cp -a --no-preserve=ownership "@@staging_dir/etc/" "$RPM_BUILD_ROOT/"
+%endif
 
 #------------------------------------------------------------------------------
 #   Rule to clean up a build
@@ -88,11 +91,14 @@ rm -rf "$RPM_BUILD_ROOT"
 
 # Be explicit about the files we scatter throughout the system we don't
 # accidentally "own" stuff that's not ours (crbug.com/40194046).
+%if "@@branding" == "google_chrome"
 /etc/cron.daily/@@PACKAGE
-%ghost %attr(755,root,root) /usr/bin/@@package_orig
-/usr/bin/@@usr_bin_symlink_name
 /usr/lib/systemd/system/@@PACKAGE-repo.service
 /usr/lib/systemd/system/@@PACKAGE-repo.timer
+%endif
+
+%ghost %attr(755,root,root) /usr/bin/@@package_orig
+/usr/bin/@@usr_bin_symlink_name
 /usr/share/applications/@@PACKAGE.desktop
 /usr/share/applications/@@rdn_desktop.desktop
 /usr/share/gnome-control-center/default-apps/@@PACKAGE.xml
@@ -130,6 +136,7 @@ add_nss_symlinks
 
 remove_udev_symlinks
 
+%if "@@branding" == "google_chrome"
 if [ ! -e "$DEFAULTS_FILE" ]; then
   echo 'repo_add_once="true"' > "$DEFAULTS_FILE"
 fi
@@ -151,6 +158,7 @@ if [ "$repo_add_once" = "true" ]; then
     esac
   done
 fi
+%endif
 
 CHANNEL=@@channel
 case $CHANNEL in
