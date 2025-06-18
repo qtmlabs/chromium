@@ -432,6 +432,10 @@ void ZwpTextInputV3Impl::OnDone(void* data,
   const auto& commit_string = self->pending_input_events_.commit;
   const auto& preedit_data = self->pending_input_events_.preedit;
   CHECK(preedit_data);
+  // Commit will reset the preedit string, in which case we should skip updating
+  // the preedit if it's empty
+  bool skip_preedit_update =
+      !commit_string.empty() && preedit_data->text.empty();
   bool events_applied = false;
   if (const auto& delete_surrounding_text =
           self->pending_input_events_.delete_surrounding_text) {
@@ -462,7 +466,9 @@ void ZwpTextInputV3Impl::OnDone(void* data,
   CHECK(self->applied_input_events_.preedit);
   if (*self->applied_input_events_.preedit !=
       *self->pending_input_events_.preedit) {
-    self->client_->OnPreeditString(preedit_data->text, {}, preedit_cursor);
+    if (!skip_preedit_update) {
+      self->client_->OnPreeditString(preedit_data->text, {}, preedit_cursor);
+    }
     self->applied_input_events_.preedit =
         std::move(self->pending_input_events_.preedit);
     events_applied = true;
