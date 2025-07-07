@@ -94,7 +94,7 @@ bool ShouldUseSubpixelPositioning(bool antialiasing,
   return std::abs(std::round(device_scale_factor) - device_scale_factor) >
          std::numeric_limits<float>::epsilon();
 #else
-  return device_scale_factor > 1.0f;
+  return true;
 #endif  // BUILDFLAG(IS_CHROMEOS)
 }
 
