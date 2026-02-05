@@ -83,6 +83,10 @@
 #define PROT_BTI 0x10
 #endif
 
+#if !defined(F_DUPFD_QUERY)
+#define F_DUPFD_QUERY 1027
+#endif
+
 namespace {
 
 inline bool IsArchitectureX86_64() {
