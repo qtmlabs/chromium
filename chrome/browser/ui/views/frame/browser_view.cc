@@ -417,6 +417,10 @@
 #undef LoadAccelerators
 #endif
 
+#if BUILDFLAG(IS_OZONE)
+#include "ui/ozone/public/ozone_platform.h"
+#endif  // BUILDFLAG(IS_OZONE)
+
 using base::UserMetricsAction;
 using content::WebContents;
 using input::NativeWebKeyboardEvent;
@@ -5535,6 +5539,16 @@ void BrowserView::ProcessFullscreen(bool fullscreen, const int64_t display_id) {
 
 void BrowserView::RequestFullscreen(bool fullscreen, int64_t display_id) {
 #if BUILDFLAG(IS_LINUX)
+#if BUILDFLAG(IS_OZONE)
+  if (ui::OzonePlatform::GetInstance()
+          ->GetPlatformProperties()
+          .supports_target_display_fullscreen) {
+    // Request target display fullscreen from Ozone if supported by current
+    // platform.
+    browser_widget_->SetFullscreen(fullscreen, display_id);
+    return;
+  }
+#endif  // BUILDFLAG(IS_OZONE)
   // TODO(crbug.com/40111909): Reimplement this at lower layers on Linux.
   base::WeakPtr<BrowserView> weak_this = GetAsWeakPtr();
   display::Screen* const screen = display::Screen::Get();
