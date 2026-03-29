@@ -1224,6 +1224,7 @@ void WaylandWindow::OnEnteredOutput() {
     return;
   }
   OnEnteredOutputScaleChanged();
+  OnPreferredEnteredOutputChanged();
 }
 
 void WaylandWindow::OnLeftOutput() {
@@ -1234,6 +1235,7 @@ void WaylandWindow::OnLeftOutput() {
     return;
   }
   OnEnteredOutputScaleChanged();
+  OnPreferredEnteredOutputChanged();
 }
 
 WaylandWindow* WaylandWindow::GetTopMostChildWindow() {
@@ -1529,6 +1531,24 @@ void WaylandWindow::OnCursorLoaded(scoped_refptr<WaylandAsyncCursor> cursor,
   // may be in proximity of this window while wl_pointer is elsewhere.
   if (auto* seat = connection_->seat(); seat && seat->tablet_seat()) {
     seat->tablet_seat()->UpdateCursor(this, bitmap_cursor.get());
+  }
+}
+
+void WaylandWindow::OnPreferredEnteredOutputChanged() {
+  if (shutting_down_) {
+    return;
+  }
+
+  delegate_->OnNearestDisplayChanged();
+
+  // Propagate update to the popups.
+  if (child_popup_) {
+    child_popup_->OnPreferredEnteredOutputChanged();
+  }
+
+  // Propagate update to the bubble windows.
+  for (auto bubble : child_bubbles_) {
+    bubble->OnPreferredEnteredOutputChanged();
   }
 }
 
