@@ -348,16 +348,6 @@ bool WaylandWpColorManager::PopulateDescriptionCreator(
     }
     fall = std::min(fall, cll);
 
-    if (IsSupportedFeature(WP_COLOR_MANAGER_V1_FEATURE_SET_LUMINANCES)) {
-      // Use the content peak as the primary color volume's max luminance.
-      // The protocol says `max_lum` is ignored for PQ, but some compositors
-      // (e.g. Hyprland) tone map based on it, so it must not exceed the
-      // content's actual peak. `cll` >= `ref_luma`, which some compositors
-      // (e.g. mutter) require.
-      wp_image_description_creator_params_v1_set_luminances(creator, 0, cll,
-                                                            ref_luma);
-    }
-
     wp_image_description_creator_params_v1_set_max_cll(creator, cll);
     wp_image_description_creator_params_v1_set_max_fall(creator, fall);
   }
