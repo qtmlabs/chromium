@@ -211,7 +211,6 @@ WaylandWpImageDescription::AsDisplayColorSpaces() const {
   }
 
   auto display_color_spaces = gfx::DisplayColorSpaces(color_space_);
-  display_color_spaces.SetSDRMaxLuminanceNits(sdr_max_luminance_nits_);
   display_color_spaces.SetHDRMaxLuminanceRelative(hdr_max_luminance_relative_);
   // Compositors display sRGB as gamma 2.2, so sRGB content must look that way
   // on HDR outputs too, where viz converts it to the output color space.
