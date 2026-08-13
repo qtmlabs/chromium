@@ -153,8 +153,7 @@ WaylandWpImageDescription::WaylandWpImageDescription(
 WaylandWpImageDescription::~WaylandWpImageDescription() = default;
 
 scoped_refptr<gfx::DisplayColorSpacesRef>
-WaylandWpImageDescription::AsDisplayColorSpaces(
-    std::optional<viz::SharedImageFormat> hdr_output_format) const {
+WaylandWpImageDescription::AsDisplayColorSpaces() const {
   // Honor --force-color-profile (which is set by browser tests) over the
   // compositor's description. For example, mutter describes its sRGB outputs
   // with a gamma 2.2 transfer function, which would otherwise make Chromium
@@ -164,19 +163,13 @@ WaylandWpImageDescription::AsDisplayColorSpaces(
         gfx::DisplayColorSpaces(display::GetForcedDisplayColorProfile()));
   }
 
-  gfx::DisplayColorSpaces display_color_spaces(color_space_);
+  auto display_color_spaces = gfx::DisplayColorSpaces(color_space_);
   display_color_spaces.SetSDRMaxLuminanceNits(sdr_max_luminance_nits_);
   display_color_spaces.SetHDRMaxLuminanceRelative(hdr_max_luminance_relative_);
   // Compositors display sRGB as gamma 2.2, so sRGB content must look that way
   // on HDR outputs too, where viz converts it to the output color space.
   display_color_spaces.set_srgb_is_gamma22(
       base::FeatureList::IsEnabled(kWaylandSrgbAsGamma22));
-  if (display_color_spaces.SupportsHDR() && hdr_output_format) {
-    // SDR content is also composed into the preferred HDR target space, so all
-    // usages need a high-bit-depth output format to avoid banding.
-    display_color_spaces.SetOutputFormats(*hdr_output_format,
-                                          *hdr_output_format);
-  }
   return base::MakeRefCounted<gfx::DisplayColorSpacesRef>(
       std::move(display_color_spaces));
 }

@@ -39,9 +39,7 @@ class WaylandWpImageDescription
   WaylandWpImageDescription& operator=(const WaylandWpImageDescription&) =
       delete;
 
-  scoped_refptr<gfx::DisplayColorSpacesRef> AsDisplayColorSpaces(
-      std::optional<viz::SharedImageFormat> hdr_output_format =
-          std::nullopt) const;
+  scoped_refptr<gfx::DisplayColorSpacesRef> AsDisplayColorSpaces() const;
 
   bool srgb_is_gamma22() const { return srgb_is_gamma22_; }
 
